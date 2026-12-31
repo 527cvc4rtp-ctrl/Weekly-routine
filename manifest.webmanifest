@@ -1,0 +1,9 @@
+{
+  "name": "Weekly Routine",
+  "short_name": "Routine",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f7fc",
+  "theme_color": "#f4f7fc"
+}

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4f7fc">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Weekly Routine</title>
+<style>
+:root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#172033;background:#f4f7fc;font-synthesis:none}
+*{box-sizing:border-box}body{margin:0;padding:env(safe-area-inset-top) 16px 32px;max-width:660px;margin-inline:auto}
+header{display:flex;align-items:center;justify-content:space-between;padding:20px 2px 18px}
+h1{font-size:27px;letter-spacing:-.8px;margin:0;font-weight:780}.subtitle{font-size:13px;color:#78869b;margin-top:5px}
+.chip{font-size:11px;font-weight:750;letter-spacing:.3px;color:#2458b8;background:#e7efff;padding:8px 10px;border-radius:99px}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-bottom:15px}
+.day{border:0;background:#fff;color:#68768b;border-radius:13px;padding:11px 0;font-size:12px;font-weight:700;box-shadow:0 2px 8px #1b31500a}
+.day.active{background:#2864d7;color:white}
+.card{background:#fff;border-radius:21px;padding:17px;box-shadow:0 5px 24px #1b31500b}
+.topline{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h2{font-size:20px;margin:0}.meta{font-size:13px;color:#7d899b;margin-top:4px}
+.percent{background:#eef4ff;color:#2b5db8;font-size:12px;font-weight:750;padding:7px 10px;border-radius:99px}
+.track{height:7px;background:#edf1f6;border-radius:99px;overflow:hidden;margin:15px 0 17px}
+.fill{height:100%;width:0;background:#25a36f;border-radius:99px;transition:width .2s}
+.task{display:flex;align-items:center;gap:11px;border-top:1px solid #f0f2f6;padding:13px 0}
+.task input{width:21px;height:21px;accent-color:#2864d7;flex-shrink:0}
+.taskbody{min-width:0;flex:1}.taskname{font-size:15px;font-weight:650;overflow-wrap:anywhere}.tasktime{font-size:12px;color:#8793a5;margin-top:4px}
+.task.completed .taskname{text-decoration:line-through;color:#9aa5b4}
+.alert{font-size:10px;font-weight:700;color:#4269aa;background:#eff4ff;border-radius:7px;padding:5px 7px;white-space:nowrap}
+.edit{border:1px solid #e3e8f0;background:#fff;border-radius:9px;padding:7px 9px;color:#42516a;font-size:12px;font-weight:650}
+.buttons{display:flex;gap:8px;margin-top:14px}.add{flex:1;border:0;border-radius:12px;background:#2864d7;color:white;padding:13px;font-weight:750;font-size:14px}.reset{border:1px solid #e1e7ef;background:#fff;border-radius:12px;padding:12px;color:#40506a;font-weight:650;font-size:13px}
+.empty{text-align:center;color:#8995a6;padding:26px 5px;font-size:14px}
+.info{font-size:12px;line-height:1.55;color:#7c899c;margin:14px 3px}
+dialog{border:0;border-radius:20px;padding:20px;width:calc(100% - 30px);max-width:430px;box-shadow:0 18px 70px #17243e44}
+dialog::backdrop{background:#14213a66}dialog h2{margin-bottom:14px}
+label{display:block;font-size:13px;font-weight:700;margin:13px 0 6px}
+input[type=text],input[type=time]{width:100%;padding:12px;border:1px solid #dfe5ed;border-radius:11px;background:white;font:inherit;color:#172033}
+.toggle{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:600;margin-top:16px}.toggle input{width:18px;height:18px;accent-color:#2864d7}
+.formbuttons{display:flex;gap:8px;margin-top:19px}.formbuttons button{flex:1}
+.cancel,.delete{border:1px solid #e1e7ef;background:white;border-radius:11px;padding:12px;font-weight:650;color:#43516a}
+.save{border:0;background:#2864d7;color:white;border-radius:11px;padding:12px;font-weight:750}
+.small{font-size:11px;color:#8792a3;margin-top:12px;line-height:1.45}
+</style>
+</head>
+<body>
+<header><div><h1>Weekly Routine</h1><div class="subtitle">Build a week that works for you.</div></div><span class="chip">WEEKLY PLAN</span></header>
+<nav class="days" id="days" aria-label="Choose a day"></nav>
+<main class="card">
+ <div class="topline"><div><h2 id="dayHeading">Monday</h2><div class="meta" id="completion">0 of 0 completed</div></div><span class="percent" id="percent">0%</span></div>
+ <div class="track"><div class="fill" id="fill"></div></div>
+ <section id="taskList" aria-live="polite"></section>
+ <div class="buttons"><button class="add" id="addTask">＋ Add task</button><button class="reset" id="resetDay">Reset day</button></div>
+ <div class="small">Your tasks stay assigned to this weekday and appear again next week.</div>
+</main>
+<p class="info" id="status">Your routine is saved on this device. Reminder settings are saved too. Scheduled notifications when the app is closed require a hosted push-notification service; this downloadable version cannot provide that by itself.</p>
+<dialog id="taskDialog">
+ <h2 id="formHeading">Add task</h2>
+ <form id="taskForm">
+  <label for="name">Task name</label><input id="name" type="text" maxlength="90" placeholder="e.g. Pack school bag" required>
+  <label for="time">Reminder time</label><input id="time" type="time" value="08:00" required>
+  <label class="toggle"><input id="remind" type="checkbox"> Notify me about this task</label>
+  <div class="formbuttons"><button type="button" class="delete" id="deleteTask" hidden>Delete</button><button type="button" class="cancel" id="cancel">Cancel</button><button class="save" type="submit">Save task</button></div>
+ </form>
+</dialog>
+<script>
+(()=> {
+const days=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+const labels=["MON","TUE","WED","THU","FRI","SAT","SUN"];
+const STORAGE="weekly-routine-finished-v1";
+let selected=0,editing=-1;
+let plans;
+try{plans=JSON.parse(localStorage.getItem(STORAGE)||"null")}catch{plans=null}
+if(!plans||typeof plans!=="object")plans={};
+days.forEach(d=>{if(!Array.isArray(plans[d]))plans[d]=[]});
+const el=id=>document.getElementById(id);
+const safe=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function persist(){localStorage.setItem(STORAGE,JSON.stringify(plans));render()}
+function render(){
+ el("days").innerHTML=labels.map((d,i)=>`<button class="day ${i===selected?"active":""}" data-day="${i}" aria-pressed="${i===selected}">${d}</button>`).join("");
+ el("days").querySelectorAll("[data-day]").forEach(b=>b.addEventListener("click",()=>{selected=Number(b.dataset.day);render()}));
+ const list=plans[days[selected]],done=list.filter(t=>t.done).length,pct=list.length?Math.round(done/list.length*100):0;
+ el("dayHeading").textContent=days[selected];el("completion").textContent=`${done} of ${list.length} completed`;el("percent").textContent=pct+"%";el("fill").style.width=pct+"%";
+ el("taskList").innerHTML=list.length?list.map((t,i)=>`<div class="task ${t.done?"completed":""}">
+ <input type="checkbox" data-done="${i}" aria-label="Mark ${safe(t.name)} complete" ${t.done?"checked":""}>
+ <div class="taskbody"><div class="taskname">${safe(t.name)}</div><div class="tasktime">${safe(t.time||"No time set")}</div></div>
+ ${t.remind?'<span class="alert">ALERT ON</span>':''}
+ <button class="edit" data-edit="${i}">Edit</button></div>`).join(""):'<div class="empty">Your day is clear.<br>Add a task to get started.</div>';
+ el("taskList").querySelectorAll("[data-done]").forEach(b=>b.addEventListener("change",()=>{list[+b.dataset.done].done=b.checked;persist()}));
+ el("taskList").querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",()=>openForm(+b.dataset.edit)));
+}
+function openForm(index=-1){
+ editing=index;const t=index<0?null:plans[days[selected]][index];
+ el("formHeading").textContent=t?"Edit task":"Add task";el("name").value=t?.name||"";el("time").value=t?.time||"08:00";el("remind").checked=!!t?.remind;el("deleteTask").hidden=!t;el("taskDialog").showModal();
+}
+el("addTask").addEventListener("click",()=>openForm());
+el("cancel").addEventListener("click",()=>el("taskDialog").close());
+el("deleteTask").addEventListener("click",()=>{if(editing>=0&&confirm("Delete this task?")){plans[days[selected]].splice(editing,1);el("taskDialog").close();persist()}});
+el("taskForm").addEventListener("submit",e=>{
+ e.preventDefault();const list=plans[days[selected]],old=editing<0?null:list[editing];
+ const task={name:el("name").value.trim(),time:el("time").value,remind:el("remind").checked,done:old?!!old.done:false};
+ if(!task.name)return;if(editing<0)list.push(task);else list[editing]=task;
+ el("taskDialog").close();persist();
+ if(task.remind&&"Notification"in window&&Notification.permission==="default"&&location.protocol==="https:")Notification.requestPermission();
+});
+el("resetDay").addEventListener("click",()=>{if(confirm(`Reset completion for ${days[selected]}?`)){plans[days[selected]].forEach(t=>t.done=false);persist()}});
+render();
+})();
+</script>
+</body></html>
