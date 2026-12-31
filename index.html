@@ -114,8 +114,13 @@ render();
 <script>
   window.OneSignalDeferred = window.OneSignalDeferred || [];
   OneSignalDeferred.push(async function(OneSignal) {
-    await OneSignal.init({
-      appId: "62483577-8ca5-40f5-9a37-8fa037b6544f",
+ await OneSignal.init({
+
+  appId: "62483577-8ca5-40f5-9a37-8fa037b6544f",
+
+  serviceWorkerPath: "OneSignalSDKWorker.js",
+
+  serviceWorkerParam: { scope: "/" },
     });
   });
 </script>
