@@ -107,4 +107,16 @@ el("resetDay").addEventListener("click",()=>{if(confirm(`Reset completion for ${
 render();
 })();
 </script>
+ ⌄
+⌄
+⌄
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script>
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  OneSignalDeferred.push(async function(OneSignal) {
+    await OneSignal.init({
+      appId: "62483577-8ca5-40f5-9a37-8fa037b6544f",
+    });
+  });
+</script>
 </body></html>
